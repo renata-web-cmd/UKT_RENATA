@@ -1,0 +1,133 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="./src/output.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-300 text-gray-800">
+
+  <header class="fixed top-0 left-0 right-0 h-20 bg-red-500 text-white z-40 flex items-center px-6">
+    <h1 class="text-2xl font-bold">PEMINJAMAN ALAT</h1>
+  </header>
+
+  <aside class="fixed left-0 top-20 bottom-0 w-56 md:w-64 bg-orange-200 z-30">
+    <a href="alat.html" class="block p-5 border-b font-bold hover:bg-red-100">ALAT</a>
+    <a href="kategori.html" class="block p-5 border-b font-bold hover:bg-red-100">KATEGORI ALAT</a>
+    <a href="peminjaman.html" class="block p-5 border-b font-bold hover:bg-red-100">PEMINJAMAN</a>
+  </aside>
+
+  <main class="ml-56 md:ml-64 pt-24 p-6 min-h-screen bg-orange-100">
+
+    <h1 class="text-3xl font-bold mb-6">Kelola Peminjaman</h1>
+
+    <a href="tambah peminjaman.html"
+      class="inline-block bg-orange-400 hover:bg-orange-500 font-bold px-5 py-3 rounded-lg">
+      Tambah Peminjaman
+    </a>
+
+    <div class="mt-6 rounded-lg shadow overflow-x-auto">
+      <table class="w-full bg-white border-collapse border border-gray-400">
+
+        <thead>
+          <tr class="bg-orange-300">
+            <th class="border p-3">No</th>
+            <th class="border p-3">Nama Alat</th>
+            <th class="border p-3">Nama Peminjam</th>
+            <th class="border p-3">Kelas</th>
+            <th class="border p-3">Tanggal Pinjam</th>
+            <th class="border p-3">Tanggal Kembali</th>
+            <th class="border p-3">Jumlah</th>
+            <th class="border p-3">Status</th>
+            <th class="border p-3">Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="peminjaman-list">
+          <tr>
+            <td colspan="10" class="text-center p-4">Memuat data...</td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+  </main>
+
+<script>
+  const API_ALAT = "http://localhost:3000/api/alat";
+const API = "http://localhost:3000/api/peminjaman";
+
+// Mengambil data peminjaman
+async function loadPeminjaman() {
+  const daftar = document.getElementById("peminjaman-list");
+
+  try {
+    const response = await fetch(API);
+    const responseAlat = await fetch(API_ALAT);
+
+    if (!response.ok) {
+      throw new Error("Gagal mengambil data");
+    }
+
+    const result = await response.json();
+    const resultAlat = await responseAlat.json();
+
+    daftar.innerHTML = "";
+
+    if (result.length === 0) {
+      daftar.innerHTML = `
+        <tr>
+          <td colspan="10" class="text-center p-4">Belum ada peminjaman.</td>
+        </tr>`;
+      return;
+    }
+
+    let no = 1;
+
+    result.forEach((p) => {
+      daftar.innerHTML += `
+        <tr class="hover:bg-gray-50">
+
+          <td class="p-3 font-medium">${no++}</td>
+          <td class="py-4 px-6 font-medium">${resultAlat.find(alat => alat.id_alat === p.id_alat)?.nama_alat || "-"}</td>
+          <td class="p-3 font-medium">${p.nama_peminjam}</td>
+          <td class="p-3 font-medium">${p.kelas}</td>
+          <td class="p-3 font-medium">${String(p.tanggal_pinjam).slice(0,10)}</td>
+          <td class="p-3 font-medium">${p.status === "Dikembalikan" && p.tanggal_kembali? String(p.tanggal_kembali).slice(0,10): "-"}</td>
+          <td class="p-3 font-medium">${p.jumlah}</td>
+          <td class="p-3 font-medium">${p.status}</td>
+
+          <td class="p-3 whitespace-nowrap">
+            <button onclick="editPeminjaman(${p.id_peminjaman})"
+              class="bg-blue-500 text-white px-3 py-1 rounded">
+              Edit
+            </button>
+          </td>
+        </tr>`;
+    });
+
+  } catch (error) {
+    console.error(error);
+    daftar.innerHTML = `
+      <tr>
+        <td colspan="10" class="text-center text-red-500 p-4">
+          Gagal mengambil data peminjaman!
+        </td>
+      </tr>`;
+  }
+}
+
+// Mengedit data peminjaman
+function editPeminjaman(id) {
+  window.location.href = `tambah peminjaman.html?id=${id}`;
+}
+
+loadPeminjaman();
+</script>
+
+</body>
+</html>

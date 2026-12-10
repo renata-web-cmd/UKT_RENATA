@@ -1,0 +1,326 @@
+
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Alat</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-300 text-gray-800">
+
+<div id="aplikasiTambahAlat" class="block">
+
+    <header class="fixed top-0 left-0 right-0 h-20 bg-red-500 text-white border-b-2 border-red-600 z-40 flex items-center justify-between px-4 md:px-7">
+
+        <h1 class="text-xl md:text-2xl font-bold">PEMINJAMAN ALAT</h1>
+
+        <div class="flex items-center gap-3"></div>
+
+    </header>
+
+    <aside class="fixed left-0 top-20 bottom-0 w-56 md:w-64 bg-orange-200 border-r-2 border-orange-400 z-30">
+
+        <a href="alat.html"
+            class="flex items-center w-full h-14 md:h-16 text-sm md:text-lg border-b border-gray-400 hover:bg-red-100 font-bold text-left px-6">
+            ALAT
+        </a>
+
+        <a href="kategori.html"
+            class="flex items-center w-full h-14 md:h-20 text-sm md:text-lg border-b border-gray-400 hover:bg-red-100 font-bold text-left px-6">
+            KATEGORI ALAT
+        </a>
+
+        <a href="peminjaman.html"
+            class="flex items-center w-full h-14 md:h-20 text-sm md:text-lg border-b border-gray-400 hover:bg-red-100 font-bold text-left px-6">
+            PEMINJAMAN
+        </a>
+
+    </aside>
+
+    <main class="ml-56 md:ml-64 pt-20 min-h-screen bg-orange-100">
+
+        <div id="isiHalamanTambahAlat" class="p-4 md:p-8">
+
+            <form id="form-alat">
+
+                <div class="bg-orange-300 w-full max-w-2xl mx-auto p-6 md:p-8 shadow-lg rounded-xl">
+
+                    <h2 class="text-2xl font-bold mb-6">Tambah Alat Baru</h2>
+
+                    <div class="space-y-4">
+
+                        <div>
+                            <label class="font-semibold">Nama Alat</label>
+                            <input type="text" id="nama_alat"
+                                class="w-full border border-gray-400 rounded px-4 py-3 mt-1"
+                                required>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Kondisi</label>
+                            <input type="text" id="kondisi"
+                                class="w-full border border-gray-400 rounded px-4 py-3 mt-1"
+                                required>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Stok</label>
+                            <input type="number" id="stok" min="0"
+                                class="w-full border border-gray-400 rounded px-4 py-3 mt-1"
+                                required>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Lokasi</label>
+                            <textarea id="lokasi" rows="3"
+                                class="w-full border border-gray-400 rounded px-4 py-3 mt-1"
+                                required></textarea>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Kategori</label>
+                            <select id="id_kategori"
+                                class="w-full border border-gray-400 rounded px-4 py-3 mt-1"
+                                required>
+
+                                <option value="">Pilih Kategori</option>
+
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div id="message-area" class="mt-4"></div>
+
+                    <div class="flex gap-3 mt-6">
+
+                        <a href="alat.html"
+                            class="bg-gray-400 hover:bg-gray-500 px-5 py-2 rounded">
+                            Batal
+                        </a>
+
+                        <button type="submit"
+                            class="bg-orange-400 hover:bg-orange-500 px-5 py-2 rounded font-bold">
+                            Simpan
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+const API = "http://localhost:3000";
+
+// Mengambil ID dari URL jika sedang edit
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+
+// Mengambil kategori dari database
+async function loadKategori() {
+
+    const select = document.getElementById("id_kategori");
+
+    const response = await fetch(`${API}/api/kategori`);
+
+    if (!response.ok) {
+        throw new Error("Gagal mengambil kategori");
+    }
+
+    const kategori = await response.json();
+
+    kategori.forEach(item => {
+
+        const option = document.createElement("option");
+
+        option.value = item.id_kategori;
+        option.textContent = item.nama_kategori;
+
+        select.appendChild(option);
+
+    });
+
+}
+
+
+// Mengambil data alat lama untuk diedit
+async function loadEdit() {
+
+    if (!id) return;
+
+    const response = await fetch(`${API}/api/alat/${id}`);
+
+    if (!response.ok) {
+        throw new Error("Data alat tidak ditemukan");
+    }
+
+    const alat = await response.json();
+
+    // Memasukkan data lama ke dalam form
+    document.getElementById("nama_alat").value = alat.nama_alat;
+    document.getElementById("kondisi").value = alat.kondisi;
+    document.getElementById("stok").value = alat.stok;
+    document.getElementById("lokasi").value = alat.lokasi;
+    document.getElementById("id_kategori").value = alat.id_kategori;
+
+    // Mengubah judul dan tombol
+    document.querySelector("h2").textContent = "Edit Alat";
+
+    document.querySelector("button[type='submit']").textContent =
+        "Simpan Perubahan";
+
+    document.title = "Edit Alat";
+
+}
+
+
+// Menambah atau mengedit data alat
+document.getElementById("form-alat").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const dataAlat = {
+
+        nama_alat: document.getElementById("nama_alat").value.trim(),
+
+        kondisi: document.getElementById("kondisi").value.trim(),
+
+        stok: Number(document.getElementById("stok").value),
+
+        lokasi: document.getElementById("lokasi").value.trim(),
+
+        id_kategori: Number(document.getElementById("id_kategori").value)
+
+    };
+
+    const message = document.getElementById("message-area");
+
+
+    // Validasi data
+    if (!dataAlat.nama_alat || !dataAlat.kondisi || !dataAlat.lokasi) {
+
+        message.innerHTML =
+            '<p class="text-red-500">Semua data harus diisi!</p>';
+
+        return;
+
+    }
+
+    if (!Number.isSafeInteger(dataAlat.stok) || dataAlat.stok < 0) {
+
+        message.innerHTML =
+            '<p class="text-red-500">Stok harus berupa bilangan bulat minimal 0!</p>';
+
+        return;
+
+    }
+
+    if (!dataAlat.id_kategori) {
+
+        message.innerHTML =
+            '<p class="text-red-500">Pilih kategori terlebih dahulu!</p>';
+
+        return;
+
+    }
+
+
+    try {
+
+        const response = await fetch(
+
+            id
+                ? `${API}/api/alat/${id}`
+                : `${API}/api/alat`,
+
+            {
+
+                method: id ? "PUT" : "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(dataAlat)
+
+            }
+
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(result.message || "Gagal menyimpan data alat");
+
+        }
+
+
+        // Pesan berhasil
+        message.innerHTML = id
+
+            ? '<p class="text-green-600 font-bold">Alat berhasil diperbarui!</p>'
+
+            : '<p class="text-green-600 font-bold">Alat berhasil ditambahkan!</p>';
+
+
+        // Kembali ke halaman tabel alat
+        setTimeout(() => {
+
+            window.location.href = "alat.html";
+
+        }, 1000);
+
+
+    } catch (error) {
+
+        message.innerHTML =
+            `<p class="text-red-500">${error.message}</p>`;
+
+        console.error(error);
+
+    }
+
+});
+
+
+// Menjalankan halaman
+async function mulai() {
+
+    try {
+
+        // Memuat kategori terlebih dahulu
+        await loadKategori();
+
+        // Jika ada ID, mengambil data lama
+        await loadEdit();
+
+    } catch (error) {
+
+        document.getElementById("message-area").innerHTML =
+            `<p class="text-red-500">${error.message}</p>`;
+
+        console.error(error);
+
+    }
+
+}
+
+mulai();
+
+</script>
+
+</body>
+</html>

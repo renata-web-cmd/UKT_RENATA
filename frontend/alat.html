@@ -1,0 +1,193 @@
+
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="./src/output.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-300 text-gray-800">
+
+  <header class="fixed top-0 left-0 right-0 h-20 bg-red-500 text-white z-40 flex items-center px-6">
+    <h1 class="text-2xl font-bold">PEMINJAMAN ALAT</h1>
+  </header>
+
+  <aside class="fixed left-0 top-20 bottom-0 w-56 md:w-64 bg-orange-200 z-30">
+
+    <a href="alat.html" class="block p-5 border-b font-bold hover:bg-red-100">
+      ALAT
+    </a>
+
+    <a href="kategori.html" class="block p-5 border-b font-bold hover:bg-red-100">
+      KATEGORI ALAT
+    </a>
+
+    <a href="peminjaman.html" class="block p-5 border-b font-bold hover:bg-red-100">
+      PEMINJAMAN
+    </a>
+
+  </aside>
+
+  <main class="ml-56 md:ml-64 pt-24 p-6 min-h-screen bg-orange-100">
+
+    <h1 class="text-3xl font-bold mb-6">Kelola Alat</h1>
+
+    <a href="tambah alat.html"
+      class="inline-block bg-orange-400 hover:bg-orange-500 font-bold px-5 py-3 rounded-lg">
+      Tambah Alat
+    </a>
+
+    <div class="mt-6 rounded-lg shadow overflow-x-auto">
+
+      <table class="w-full bg-white border-collapse border border-gray-400">
+
+        <thead>
+          <tr class="bg-orange-300">
+            <th class="border p-3 text-left">No</th>
+            <th class="border p-3 text-left">Nama Alat</th>
+            <th class="border p-3 text-left">Kondisi</th>
+            <th class="border p-3 text-left">Stok</th>
+            <th class="border p-3 text-left">Lokasi</th>
+            <th class="border p-3 text-left">Kategori</th>
+            <th class="border p-3 text-left">Aksi</th>
+          </tr>
+        </thead>
+
+        <tbody id="alat-list">
+          <tr>
+            <td colspan="7" class="text-center p-4">Memuat data alat...</td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+  </main>
+
+<script>
+const API = "http://localhost:3000/api/alat";
+
+// Menampilkan data alat
+async function loadAlat() {
+
+  const daftar = document.getElementById("alat-list");
+
+  try {
+
+    const response = await fetch(API);
+
+    if (!response.ok) {
+      throw new Error("Gagal mengambil data");
+    }
+
+    const result = await response.json();
+
+    daftar.innerHTML = "";
+
+    if (result.length === 0) {
+      daftar.innerHTML = `
+        <tr>
+          <td colspan="7" class="text-center p-4">Belum ada alat.</td>
+        </tr>`;
+      return;
+    }
+
+    let no = 1;
+
+    result.forEach((alat) => {
+
+      daftar.innerHTML += `
+        <tr class="hover:bg-gray-50">
+          <td class="p-4 font-medium">${no++}</td>
+          <td class="p-4 font-medium">${alat.nama_alat}</td>
+          <td class="p-4 font-medium">${alat.kondisi}</td>
+          <td class="p-4 font-medium">${alat.stok}</td>
+          <td class="p-4 font-medium">${alat.lokasi}</td>
+          <td class="p-4 font-medium">${alat.nama_kategori}</td>
+
+          <td class="p-4 whitespace-nowrap">
+
+            <button onclick="editAlat(${alat.id_alat})"
+              class="bg-blue-500 text-white px-3 py-1 rounded">
+              Edit
+            </button>
+
+            <button onclick="hapusAlat(${alat.id_alat})"
+              class="bg-red-500 text-white px-3 py-1 rounded">
+              Hapus
+            </button>
+
+          </td>
+        </tr>`;
+
+    });
+
+  } catch (error) {
+
+    console.error(error);
+
+    daftar.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-center text-red-500 p-4">
+          Gagal mengambil data alat!
+        </td>
+      </tr>`;
+
+  }
+}
+
+
+// Mengedit data alat
+function editAlat(id) {
+
+  window.location.href = `tambah alat.html?id=${id}`;
+
+}
+
+// Menghapus data alat
+async function hapusAlat(id) {
+
+  if (confirm("Yakin ingin menghapus alat ini?")) {
+
+    try {
+
+      const response = await fetch(`${API}/${id}`, {
+        method: "DELETE"
+      });
+
+      if (response.ok) {
+
+        alert("Data alat berhasil dihapus!");
+
+        loadAlat();
+
+      } else {
+
+        const result = await response.json();
+
+        alert(result.message || "Gagal menghapus alat!");
+
+      }
+
+    } catch (error) {
+
+      console.error(error);
+
+      alert("Koneksi backend bermasalah!");
+
+    }
+
+  }
+
+}
+
+
+// Menjalankan halaman
+loadAlat();
+
+</script>
+
+</body>
+</html>

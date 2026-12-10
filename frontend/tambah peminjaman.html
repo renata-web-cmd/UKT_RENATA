@@ -1,0 +1,308 @@
+
+<!doctype html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Peminjaman</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-300 text-gray-800">
+<div id="aplikasiTambahPeminjaman" class="block">
+
+    <header class="fixed top-0 left-0 right-0 h-20 bg-red-500 text-white border-b-2 border-red-600 z-40 flex items-center justify-between px-4 md:px-7">
+        <h1 class="text-xl md:text-2xl font-bold">PEMINJAMAN ALAT</h1>
+    </header>
+
+    <aside class="fixed left-0 top-20 bottom-0 w-56 md:w-64 bg-orange-200 border-r-2 border-orange-400 z-30">
+
+        <a href="alat.html" class="flex items-center w-full h-14 md:h-16 text-sm md:text-lg border-b border-gray-400 hover:bg-red-100 font-bold px-6">
+            ALAT
+        </a>
+
+        <a href="kategori.html" class="flex items-center w-full h-14 md:h-16 text-sm md:text-lg border-b border-gray-400 hover:bg-red-100 font-bold px-6">
+            KATEGORI ALAT
+        </a>
+
+        <a href="peminjaman.html" class="flex items-center w-full h-14 md:h-16 text-sm md:text-lg border-b border-gray-400 hover:bg-red-100 font-bold px-6">
+            PEMINJAMAN
+        </a>
+
+    </aside>
+
+    <main class="ml-56 md:ml-64 pt-20 min-h-screen bg-orange-100">
+        <div class="p-4 md:p-8">
+
+            <form id="form-peminjaman">
+
+                <div class="bg-orange-300 w-full max-w-2xl mx-auto p-6 md:p-8 shadow-lg rounded-xl">
+
+                    <h2 class="text-2xl font-bold mb-6">Tambah Peminjaman Baru</h2>
+
+                    <div class="space-y-4">
+
+                        <div>
+                            <label class="font-semibold">Nama Alat</label>
+                            <select id="id_alat" class="w-full border border-gray-400 rounded px-4 py-3 mt-1" required>
+                                <option value="">Pilih Alat</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Nama Peminjam</label>
+                            <input type="text" id="nama_peminjam" class="w-full border border-gray-400 rounded px-4 py-3 mt-1" required>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Kelas</label>
+                            <input type="text" id="kelas" class="w-full border border-gray-400 rounded px-4 py-3 mt-1" required>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Tanggal Pinjam</label>
+                            <input type="date" id="tanggal_pinjam" class="w-full border border-gray-400 rounded px-4 py-3 mt-1" required>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Tanggal Kembali</label>
+                            <input type="date" id="tanggal_kembali" class="w-full border border-gray-400 rounded px-4 py-3 mt-1" required>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Jumlah</label>
+                            <input type="number" id="jumlah" min="1" class="w-full border border-gray-400 rounded px-4 py-3 mt-1" required>
+                        </div>
+
+                        <div>
+                            <label class="font-semibold">Status</label>
+                            <select id="status" class="w-full border border-gray-400 rounded px-4 py-3 mt-1" required>
+                                <option value="">Pilih Status</option>
+                                <option value="Dipinjam">Dipinjam</option>
+                                <option value="Dikembalikan">Dikembalikan</option>
+                                <option value="Terlambat">Terlambat</option>
+                            </select>
+                        </div>
+
+                    </div>
+
+                    <div id="message-area" class="mt-4"></div>
+
+                    <div class="flex gap-3 mt-6">
+
+                        <a href="peminjaman.html" class="bg-gray-400 hover:bg-gray-500 px-5 py-2 rounded">
+                            Batal
+                        </a>
+
+                        <button type="submit" class="bg-orange-400 hover:bg-orange-500 px-5 py-2 rounded font-bold">
+                            Simpan
+                        </button>
+
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </main>
+</div>
+
+<script>
+const API = "http://localhost:3000";
+
+// Mengambil ID dari URL jika sedang edit
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+// Mengambil daftar alat dari database
+async function loadAlat() {
+
+    const select = document.getElementById("id_alat");
+
+    const response = await fetch(`${API}/api/alat`);
+
+    if (!response.ok) {
+        throw new Error("Gagal mengambil data alat");
+    }
+
+    const alat = await response.json();
+
+    alat.forEach(item => {
+
+        const option = document.createElement("option");
+
+        option.value = item.id_alat;
+        option.textContent = item.nama_alat;
+
+        select.appendChild(option);
+
+    });
+}
+
+
+// Mengambil data peminjaman lama untuk diedit
+async function loadEdit() {
+
+    if (!id) return;
+
+    const response = await fetch(`${API}/api/peminjaman/${id}`);
+
+    if (!response.ok) {
+        throw new Error("Data peminjaman tidak ditemukan");
+    }
+
+    const data = await response.json();
+
+    // Memasukkan data lama ke dalam form
+    document.getElementById("id_alat").value = data.id_alat;
+    document.getElementById("nama_peminjam").value = data.nama_peminjam;
+    document.getElementById("kelas").value = data.kelas;
+
+    document.getElementById("tanggal_pinjam").value =
+        String(data.tanggal_pinjam).slice(0, 10);
+
+    document.getElementById("tanggal_kembali").value =
+        String(data.tanggal_kembali).slice(0, 10);
+
+    document.getElementById("jumlah").value = data.jumlah;
+    document.getElementById("status").value = data.status;
+
+    // Mengubah judul halaman dan tombol
+    document.querySelector("h2").textContent = "Edit Peminjaman";
+
+    document.querySelector("button[type='submit']").textContent =
+        "Simpan Perubahan";
+
+    document.title = "Edit Peminjaman";
+}
+
+
+// Menyimpan data peminjaman
+document.getElementById("form-peminjaman").addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    const dataPeminjaman = {
+
+        id_alat: Number(document.getElementById("id_alat").value),
+
+        nama_peminjam: document.getElementById("nama_peminjam").value.trim(),
+
+        kelas: document.getElementById("kelas").value.trim(),
+
+        tanggal_pinjam: document.getElementById("tanggal_pinjam").value,
+
+        tanggal_kembali: document.getElementById("tanggal_kembali").value,
+
+        jumlah: Number(document.getElementById("jumlah").value),
+
+        status: document.getElementById("status").value
+
+    };
+
+    const message = document.getElementById("message-area");
+
+    // Validasi data
+    if (!dataPeminjaman.id_alat) {
+        message.innerHTML =
+            '<p class="text-red-600">Pilih alat terlebih dahulu!</p>';
+        return;
+    }
+
+    if (!dataPeminjaman.nama_peminjam || !dataPeminjaman.kelas) {
+        message.innerHTML =
+            '<p class="text-red-600">Nama peminjam dan kelas harus diisi!</p>';
+        return;
+    }
+
+    if (dataPeminjaman.tanggal_kembali < dataPeminjaman.tanggal_pinjam) {
+        message.innerHTML =
+            '<p class="text-red-600">Tanggal kembali tidak boleh sebelum tanggal pinjam!</p>';
+        return;
+    }
+
+    if (!Number.isInteger(dataPeminjaman.jumlah) || dataPeminjaman.jumlah < 1) {
+        message.innerHTML =
+            '<p class="text-red-600">Jumlah minimal 1!</p>';
+        return;
+    }
+
+    if (!dataPeminjaman.status) {
+        message.innerHTML =
+            '<p class="text-red-600">Pilih status peminjaman!</p>';
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            id
+                ? `${API}/api/peminjaman/${id}`
+                : `${API}/api/peminjaman`,
+            {
+                method: id ? "PUT" : "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(dataPeminjaman)
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Gagal menyimpan data peminjaman");
+        }
+
+        // Pesan berhasil
+        message.innerHTML = id
+            ? '<p class="text-green-700 font-bold">Peminjaman berhasil diperbarui!</p>'
+            : '<p class="text-green-700 font-bold">Peminjaman berhasil ditambahkan!</p>';
+
+        // Kembali ke tabel peminjaman
+        setTimeout(() => {
+            window.location.href = "peminjaman.html";
+        }, 1000);
+
+    } catch (error) {
+
+        message.innerHTML =
+            `<p class="text-red-600">${error.message}</p>`;
+
+        console.error(error);
+
+    }
+
+});
+
+
+// Menjalankan halaman
+async function mulai() {
+
+    try {
+
+        // Daftar alat harus dimuat dahulu
+        await loadAlat();
+
+        // Jika ada ID, ambil data lama
+        await loadEdit();
+
+    } catch (error) {
+
+        document.getElementById("message-area").innerHTML =
+            `<p class="text-red-600">${error.message}</p>`;
+
+        console.error(error);
+
+    }
+
+}
+
+mulai();
+
+</script>
+
+</body>
+</html>
